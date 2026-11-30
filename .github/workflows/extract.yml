@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - token-radar-v2.zip
+  workflow_dispatch:
 
 permissions:
   contents: write
