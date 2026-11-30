@@ -24,10 +24,9 @@ jobs:
           top="$(ls -1 __extracted | head -n 1)"
           echo "Top-level entry: $top"
           if [ -d "__extracted/$top" ] && [ "$(ls -1 __extracted | wc -l)" = "1" ]; then
-            mv "__extracted/$top"/* .
-            mv "__extracted/$top"/.[!.]* . 2>/dev/null || true
+            cp -a "__extracted/$top"/. .
           else
-            mv __extracted/* .
+            cp -a __extracted/. .
           fi
           rm -rf __extracted token-radar-v2.zip .github
           ls -la
