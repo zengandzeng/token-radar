@@ -84,6 +84,49 @@ for (const name of shots) {
   }
 }
 
+// Each screenshot must also fit the size and shape the gate checks: at most
+// 512 KiB, long side at most 1440, short side at least 800. The sizes are
+// read straight from the PNG IHDR or the JPEG frame header, no decoder.
+function pngSize(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length < 33 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+  if (buf.toString('ascii', 12, 16) !== 'IHDR') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+function jpegSize(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1];
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+for (const name of shots) {
+  const path = join(out, 'screenshots', name);
+  const buf = readFileSync(path);
+  if (buf.length > 512 * 1024) {
+    process.stderr.write(`token radar: screenshots/${name} is ${(buf.length / 1024).toFixed(0)} KiB: keep each image at most 512 KiB\n`);
+    process.exit(1);
+  }
+  const size = pngSize(buf) ?? jpegSize(buf);
+  if (!size) {
+    process.stderr.write(`token radar: screenshots/${name} is not a readable PNG or JPEG\n`);
+    process.exit(1);
+  }
+  const longSide = Math.max(size.width, size.height);
+  const shortSide = Math.min(size.width, size.height);
+  if (longSide > 1440 || shortSide < 800) {
+    process.stderr.write(`token radar: screenshots/${name} is ${size.width}x${size.height}: the long side must be at most 1440 and the short side at least 800\n`);
+    process.exit(1);
+  }
+}
+
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
