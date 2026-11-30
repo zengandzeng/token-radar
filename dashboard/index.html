@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar: pre-token protocols ranked by implied value</title>
+<title>Token Launch Radar</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <div class="mark">◉</div>
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="26" fill="#f2b705"/><circle cx="28" cy="28" r="17" fill="none" stroke="#0b1220" stroke-width="3"/><circle cx="28" cy="28" r="7" fill="#0b1220"/></svg>
+    </span>
     <div>
       <h1>Token Launch Radar</h1>
-      <p id="snapshot-line">Pre-token protocols, ranked by the value a token would carry if one launched today.</p>
+      <p id="subtitle"></p>
     </div>
   </div>
   <div class="stats" id="stats"></div>
@@ -22,55 +24,47 @@
   <button data-tab="live">Live tokens</button>
   <button data-tab="model">How it ranks</button>
 </nav>
-<section id="view-board" class="view">
-  <div class="toolbar">
-    <input id="q" type="search" placeholder="Search a protocol…" aria-label="Search protocols">
-    <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
-    <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
-    <select id="min-tvl" aria-label="Minimum TVL">
-      <option value="0">Any TVL</option>
-      <option value="50000000">$50M+ TVL</option>
-      <option value="100000000">$100M+ TVL</option>
-      <option value="500000000">$500M+ TVL</option>
-      <option value="1000000000">$1B+ TVL</option>
-    </select>
-    <label class="check"><input id="watchlist" type="checkbox"> Watchlist only</label>
-    <select id="sort" aria-label="Sort the board">
-      <option value="value">Implied value ↓</option>
-      <option value="tvl">TVL ↓</option>
-      <option value="growth">7-day growth ↓</option>
-      <option value="age">Age ↓</option>
-      <option value="name">Name A–Z</option>
-    </select>
-  </div>
-  <p class="count" id="count"></p>
-  <table class="board">
-    <thead><tr>
-      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
-      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied value</th>
-    </tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-</section>
-<section id="view-live" class="view" hidden>
-  <p class="note">These protocols already have a token that trades. Their values are the market's own, not the model's — they are kept apart from the ranked board.</p>
-  <table class="board">
-    <thead><tr>
-      <th>Protocol</th><th>Category</th><th>Chains</th>
-      <th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th>
-    </tr></thead>
-    <tbody id="live-rows"></tbody>
-  </table>
-</section>
-<section id="view-model" class="view" hidden>
-  <div class="model-card" id="model-card"></div>
-</section>
-<aside class="drawer" id="drawer" hidden>
-  <button class="close" id="drawer-close" aria-label="Close detail">×</button>
-  <div id="drawer-body"></div>
-</aside>
-<footer class="foot">
-  <p>Implied values are this radar's own estimates from the sealed DefiLlama snapshot — never a promise that a token launches, or at what price. Say a protocol records no token, never that it has none.</p>
+<main>
+  <section id="view-board" class="view">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search a protocol..." autocomplete="off">
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+      <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+      <select id="min-tvl" aria-label="Minimum TVL">
+        <option value="0">Any TVL</option>
+        <option value="100000000">$100M+</option>
+        <option value="500000000">$500M+</option>
+        <option value="1000000000">$1B+</option>
+      </select>
+      <label class="watch-label"><input id="watchlist" type="checkbox"> Watchlist only</label>
+      <select id="sort" aria-label="Sort by">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="change">7-day change</option>
+        <option value="age">Age</option>
+      </select>
+    </div>
+    <p class="count" id="count"></p>
+    <table>
+      <thead><tr><th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">7D</th><th class="num">Age</th><th class="num">Implied value</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <section id="view-live" class="view" hidden>
+    <p class="count" id="live-count"></p>
+    <table>
+      <thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">7D</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+  <section id="view-model" class="view" hidden>
+    <div id="model" class="model"></div>
+  </section>
+</main>
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+<footer>
+  <p>Built from the sealed DefiLlama snapshot — no live data, no network. A valuation is an estimate from the snapshot's own figures, not a price.</p>
 </footer>
 <script src="../data.js"></script>
 <script src="app.js"></script>
